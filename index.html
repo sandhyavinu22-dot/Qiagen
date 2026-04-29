@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qiagen — Global ISMS Hierarchy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #FAF7F2;
+    --bg-alt:    #F2EDE3;
+    --ink:       #14202B;
+    --ink-soft:  #4A5762;
+    --rule:      #E0D8CA;
+    --rule-soft: #ECE5D7;
+    --navy:      #1F3A68;
+    --amber:     #C8941F;
+    --amber-bg:  #F7EBC8;
+    --sage:      #6B7368;
+    --sage-bg:   #E5E2DA;
+    --hit:       #FFF4C2;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 56px 80px;
+  }
+
+  /* -------- Toolbar -------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 32px;
+    flex-wrap: wrap;
+  }
+  .search {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+  .search input {
+    width: 100%;
+    padding: 11px 14px 11px 36px;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .search input:focus {
+    outline: none;
+    border-color: var(--navy);
+    background: #fff;
+  }
+  .search svg {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-soft);
+  }
+  .btn {
+    padding: 10px 16px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* -------- Tree -------- */
+  .tree { font-size: 14.5px; }
+  details {
+    margin: 0;
+    border-left: 1px solid var(--rule);
+    padding-left: 0;
+    margin-left: 0;
+  }
+  details > details,
+  details > .leaf { margin-left: 22px; }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 6px 10px 6px 28px;
+    border-radius: 3px;
+    position: relative;
+    transition: background 0.12s;
+    user-select: none;
+  }
+  summary:hover { background: var(--bg-alt); }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "›";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%) rotate(0deg);
+    font-family: "Fraunces", serif;
+    font-size: 16px;
+    color: var(--ink-soft);
+    transition: transform 0.18s ease;
+    line-height: 1;
+  }
+  details[open] > summary::before {
+    transform: translateY(-50%) rotate(90deg);
+  }
+
+  .leaf {
+    padding: 5px 10px 5px 28px;
+    border-radius: 3px;
+    position: relative;
+    color: var(--ink-soft);
+  }
+  .leaf::before {
+    content: "";
+    position: absolute;
+    left: 14px; top: 50%;
+    width: 8px; height: 1px;
+    background: var(--rule);
+  }
+
+  /* Root node */
+  details.root { border-left: 0; }
+  details.root > summary {
+    font-family: "Fraunces", serif;
+    font-size: 22px;
+    font-weight: 500;
+    padding: 8px 12px 8px 32px;
+    color: var(--navy);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 8px;
+  }
+  details.root > summary::before {
+    font-size: 22px;
+    left: 12px;
+  }
+
+  /* Level chips */
+  .lvl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    background: var(--bg-alt);
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-left: 8px;
+    vertical-align: 1px;
+    font-weight: 500;
+  }
+
+  /* Scope tags */
+  .tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 2px;
+    margin-left: 10px;
+    vertical-align: 1px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .tag-in  { background: var(--amber-bg); color: #6B4D0A; }
+  .tag-out { background: var(--sage-bg);  color: var(--sage); }
+  .tag-role{ background: #DDE5EE;          color: var(--navy); }
+
+  .l1-entity > summary, .l1-leaf {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .hit { background: var(--hit); border-radius: 2px; padding: 1px 2px; }
+  .hidden { display: none !important; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    .page { max-width: none; padding: 24px; }
+    .toolbar { display: none; }
+    details > * { display: block !important; }
+    summary::before { content: ""; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 36px 22px 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="toolbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="search" placeholder="Search the hierarchy — entity, function, or level…" autocomplete="off" />
+    </div>
+    <button class="btn" id="expand">Expand All</button>
+    <button class="btn" id="collapse">Collapse All</button>
+    <button class="btn" onclick="window.print()">Print</button>
+  </div>
+
+  <div class="tree" id="tree">
+
+    <details class="root" open>
+      <summary>Qiagen — Global ISMS <span class="lvl">L0 ROOT</span></summary>
+
+      <details class="l1-entity" open>
+        <summary>Qiagen N.V., Venlo <span class="lvl">L1</span><span class="tag tag-role">Ultimate Parent</span><span class="tag tag-in">In Scope</span></summary>
+        <div class="leaf">CEO Office</div>
+        <div class="leaf">Finance</div>
+        <div class="leaf">HR</div>
+      </details>
+
+      <details class="l1-entity" open>
+        <summary>Qiagen GmbH, Hilden <span class="lvl">L1</span><span class="tag tag-role">Primary Op Entity</span><span class="tag tag-in">In Scope</span></summary>
+
+        <div class="leaf">CEO Office</div>
+
+        <details>
+          <summary>Global Finance <span class="lvl">L2</span></summary>
+          <div class="leaf">Corporate Controlling <span class="lvl">L3</span></div>
+          <div class="leaf">Business Controlling <span class="lvl">L3</span></div>
+          <div class="leaf">Global Treasury <span class="lvl">L3</span></div>
+          <details>
+            <summary>Accounting & Tax <span class="lvl">L3</span></summary>
+            <div class="leaf">Global Tax <span class="lvl">L4</span></div>
+            <div class="leaf">International Tax <span class="lvl">L4</span></div>
+          </details>
+          <div class="leaf">Global Internal Audit <span class="lvl">L3</span></div>
+          <div class="leaf">Digital Business Solutions <span class="lvl">L3</span></div>
+          <div class="leaf">Enterprise & Cyber Risk Management <span class="lvl">L3</span></div>
+          <div class="leaf">Investor Relations <span class="lvl">L3</span></div>
+          <div class="leaf">Global Travel Management <span class="lvl">L3</span></div>
+        </details>
+
+        <details>
+          <summary>Global HR <span class="lvl">L2</span></summary>
+          <div class="leaf">HR EMEA / Americas / APAC <span class="lvl">L3</span></div>
+          <div class="leaf">Global Learning & Development <span class="lvl">L3</span></div>
+          <div class="leaf">Global Talent Attraction & Acquisition <span class="lvl">L3</span></div>
+          <div class="leaf">Global Compensation & Benefits <span class="lvl">L3</span></div>
+          <div class="leaf">HR Operations & Digital Transformation <span class="lvl">L3</span></div>
+          <div class="leaf">Global Policies & Labor Relations <span class="lvl">L3</span></div>
+          <div class="leaf">Employee Engagement <span class="lvl">L3</span></div>
+        </details>
+
+        <details>
+          <summary>Global Operations <span class="lvl">L2</span></summary>
+          <div class="leaf">Global Procurement · ESG Strategy <span class="lvl">L3</span></div>
+          <div class="leaf">Global Supply Chain <span class="lvl">L3</span></div>
+          <div class="leaf">Global Operations Excellence <span class="lvl">L3</span></div>
+          <div class="leaf">Global Technical Operations <span class="lvl">L3</span></div>
+          <div class="leaf">Global Engineering <span class="lvl">L3</span></div>
+          <div class="leaf">Global Quality Assurance & EHS <span class="lvl">L3</span></div>
+          <div class="leaf">Operations North America <span class="lvl">L3</span></div>
+          <details>
+            <summary>Operations EMEA — Hilden <span class="lvl">L3</span></summary>
+            <details>
+              <summary>Manufacturing Hilden <span class="lvl">L4</span></summary>
+              <div class="leaf">Manufacturing Assembly <span class="lvl">L5</span></div>
+              <div class="leaf">Manufacturing Hera <span class="lvl">L5</span></div>
+            </details>
+            <div class="leaf">Engineering & Facility Mgmt Hilden <span class="lvl">L4</span></div>
+          </details>
+        </details>
+
+        <details>
+          <summary>Global Legal Affairs & Compliance <span class="lvl">L2</span></summary>
+          <div class="leaf">Legal EMEA / Americas / APAC <span class="lvl">L3</span></div>
+          <div class="leaf">Compliance <span class="lvl">L3</span></div>
+        </details>
+
+        <details>
+          <summary>Global Commercial Operations <span class="lvl">L2</span></summary>
+          <div class="leaf">Commercial Ops EMEA / NA / LATAM / APEC <span class="lvl">L3</span></div>
+          <div class="leaf">Global Service Solutions <span class="lvl">L3</span></div>
+          <div class="leaf">Commercial Excellence <span class="lvl">L3</span></div>
+        </details>
+
+        <details>
+          <summary>Corporate Strategy & Business Development <span class="lvl">L2</span></summary>
+          <div class="leaf">Corporate Business Development <span class="lvl">L3</span></div>
+          <div class="leaf">Global IP & Licensing <span class="lvl">L3</span></div>
+        </details>
+
+        <details>
+          <summary>Product, Portfolio & Innovation <span class="lvl">L2</span></summary>
+          <div class="leaf">QDI <span class="lvl">L3</span></div>
+          <div class="leaf">Global Regulatory Affairs <span class="lvl">L3</span></div>
+          <div class="leaf">Global R&D <span class="lvl">L3</span></div>
+          <div class="leaf">Global Marketing <span class="lvl">L3</span></div>
+          <div class="leaf">Clinical Affairs <span class="lvl">L3</span></div>
+        </details>
+
+        <details>
+          <summary>Corporate Communications <span class="lvl">L2</span></summary>
+          <div class="leaf">Global Internal Communications <span class="lvl">L3</span></div>
+          <div class="leaf">Global Brand Management <span class="lvl">L3</span></div>
+          <div class="leaf">Corporate Social Media <span class="lvl">L3</span></div>
+          <div class="leaf">Public Relations <span class="lvl">L3</span></div>
+        </details>
+      </details>
+
+      <!-- Other in-scope L1 entities -->
+      <div class="leaf l1-leaf">QIAGEN Aarhus <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN DNA Synthesis AB, Västerås <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Manchester Ltd. <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Ltd. (UK) <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Srl, Milan <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Gdansk <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Wrocław <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Barcelona <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN South Africa Pty Ltd. <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Australia Pty. <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Biotechnology Malaysia Sdn Bhd <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Manila <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN China (Shanghai) Co. Ltd. <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Shenzhen Co. Ltd. <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Singapore Pte. Ltd. <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Korea Ltd., Seoul <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN K.K., Tokyo <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Beverly LLC <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Sciences LLC, Frederick <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Sciences LLC, Germantown <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN LLC, Germantown <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">Quantabio LLC <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Redwood City Inc. <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Biotecnologia Brasil Ltda. <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+      <div class="leaf l1-leaf">QIAGEN Mexico <span class="lvl">L1</span><span class="tag tag-in">In Scope</span></div>
+
+      <!-- Out of scope -->
+      <details>
+        <summary>Sales &amp; Marketing Entities <span class="lvl">L1</span><span class="tag tag-out">Out of ISMS Scope</span></summary>
+        <div class="leaf">QIAGEN Inc. Canada</div>
+        <div class="leaf">NeuMoDx Molecular, Inc.</div>
+        <div class="leaf">Verogen, Inc.</div>
+        <div class="leaf">Qiagen India Private Ltd.</div>
+        <div class="leaf">QIAGEN Middle East &amp; Africa FZ-LLC</div>
+        <div class="leaf">QIAGEN Business Management MEA Ltd.</div>
+        <div class="leaf">QIAGEN Egypt Ltd.</div>
+        <div class="leaf">QIAGEN (Thailand) Ltd.</div>
+        <div class="leaf">QIAGEN Middle East &amp; North Africa Regional HQ</div>
+        <div class="leaf">Ingenuity Systems S.R.L.</div>
+        <div class="leaf">QIAGEN Pty. Ltd.</div>
+        <div class="leaf">QIAGEN Australia Holding Pty Ltd.</div>
+        <div class="leaf">QIAGEN Distribution B.V.</div>
+        <div class="leaf">QIAGEN Benelux B.V.</div>
+      </details>
+
+    </details>
+
+  </div>
+
+  <footer>
+    <span>Qiagen Global ISMS · Entity & Function Hierarchy</span>
+    <span>L0 → L5 · 27 in-scope · 14 out-of-scope</span>
+  </footer>
+
+</div>
+
+<script>
+  const tree = document.getElementById('tree');
+
+  document.getElementById('expand').addEventListener('click', () => {
+    tree.querySelectorAll('details').forEach(d => d.open = true);
+  });
+  document.getElementById('collapse').addEventListener('click', () => {
+    tree.querySelectorAll('details').forEach(d => {
+      if (!d.classList.contains('root')) d.open = false;
+    });
+  });
+
+  const input = document.getElementById('search');
+
+  function clearHighlights() {
+    tree.querySelectorAll('.hit').forEach(el => {
+      const parent = el.parentNode;
+      parent.replaceChild(document.createTextNode(el.textContent), el);
+      parent.normalize();
+    });
+    tree.querySelectorAll('.hidden').forEach(el => el.classList.remove('hidden'));
+  }
+
+  function highlightText(node, term) {
+    if (node.nodeType === 3) {
+      const idx = node.textContent.toLowerCase().indexOf(term);
+      if (idx >= 0) {
+        const before = document.createTextNode(node.textContent.slice(0, idx));
+        const match  = document.createElement('mark');
+        match.className = 'hit';
+        match.textContent = node.textContent.slice(idx, idx + term.length);
+        const after  = document.createTextNode(node.textContent.slice(idx + term.length));
+        const parent = node.parentNode;
+        parent.insertBefore(before, node);
+        parent.insertBefore(match, node);
+        parent.insertBefore(after, node);
+        parent.removeChild(node);
+        return true;
+      }
+    } else if (node.nodeType === 1 && !['SCRIPT','STYLE','MARK'].includes(node.tagName) && !node.classList.contains('lvl') && !node.classList.contains('tag')) {
+      let found = false;
+      Array.from(node.childNodes).forEach(c => { if (highlightText(c, term)) found = true; });
+      return found;
+    }
+    return false;
+  }
+
+  input.addEventListener('input', e => {
+    const term = e.target.value.trim().toLowerCase();
+    clearHighlights();
+    if (!term) {
+      tree.querySelectorAll('details').forEach(d => { if (d.classList.contains('root')) d.open = true; });
+      return;
+    }
+    tree.querySelectorAll('details, .leaf').forEach(el => {
+      if (el.tagName === 'DETAILS') {
+        const containsMatch = el.textContent.toLowerCase().includes(term);
+        el.classList.toggle('hidden', !containsMatch);
+        if (containsMatch) el.open = true;
+      } else {
+        const isMatch = el.textContent.toLowerCase().includes(term);
+        el.classList.toggle('hidden', !isMatch);
+      }
+    });
+    tree.querySelectorAll('summary, .leaf').forEach(el => {
+      if (!el.closest('.hidden')) highlightText(el, term);
+    });
+  });
+</script>
+
+</body>
+</html>
